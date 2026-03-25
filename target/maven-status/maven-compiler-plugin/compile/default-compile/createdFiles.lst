@@ -1,0 +1,7 @@
+com\example\app\entity\Customer.class
+com\example\app\web\HomeController.class
+com\example\app\Application.class
+com\example\app\repository\CustomerRepository.class
+com\example\app\controller\CustomerRestController.class
+com\example\app\service\CustomerService.class
+com\example\app\web\CustomerWebController.class
