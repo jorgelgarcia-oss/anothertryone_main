@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .toolbar {
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+        }
+        .toolbar button {
+            margin-right: 10px;
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .toolbar button:hover {
+            background-color: #0056b3;
+        }
+        .toolbar button:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .form-section {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: inline-block;
+            width: 150px;
+            font-weight: bold;
+        }
+        .form-group input {
+            padding: 8px;
+            width: 300px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+        }
+        .form-group input:required {
+            border-left: 3px solid #007bff;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+        table th {
+            background-color: #007bff;
+            color: white;
+        }
+        table tr:hover {
+            background-color: #f8f9fa;
+        }
+        .actions a {
+            margin-right: 10px;
+            color: #007bff;
+            text-decoration: none;
+        }
+        .actions a:hover {
+            text-decoration: underline;
+        }
+        .message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Customer Management - CUSTOMERS</h1>
+
+        <div th:if="${message}" class="message success" th:text="${message}"></div>
+        <div th:if="${error}" class="message error" th:text="${error}"></div>
+
+        <div class="toolbar">
+            <form th:action="@{/customers/add}" method="get" style="display: inline;">
+                <button type="submit" th:disabled="${mode == 'EDIT' or mode == 'DELETE'}">ADD</button>
+            </form>
+            <button type="button" th:disabled="${mode == 'ADD' or mode == 'DELETE'}">EDIT</button>
+            <button type="button" th:disabled="${mode == 'ADD' or mode == 'EDIT'}">DELETE</button>
+            <button type="submit" form="customerForm">SAVE</button>
+            <button type="button" onclick="window.location.href='/customers'">EXIT</button>
+        </div>
+
+        <div class="form-section" th:if="${mode == 'ADD' or mode == 'EDIT' or mode == 'DELETE'}">
+            <h2 th:text="${mode == 'ADD' ? 'Add New Customer' : (mode == 'EDIT' ? 'Edit Customer' : 'Delete Customer')}"></h2>
+            <form id="customerForm" th:action="@{/customers/save}" method="post" th:object="${customer}">
+                <input type="hidden" name="mode" th:value="${mode}">
+                
+                <div class="form-group">
+                    <label for="id">ID:</label>
+                    <input type="number" id="id" name="id" th:field="*{id}" 
+                           th:readonly="${mode == 'EDIT' or mode == 'DELETE'}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="name">NAME:</label>
+                    <input type="text" id="name" name="name" th:field="*{name}" 
+                           th:readonly="${mode == 'DELETE'}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="add1">ADD1:</label>
+                    <input type="text" id="add1" name="add1" th:field="*{add1}" 
+                           th:readonly="${mode == 'DELETE'}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="add2">ADD2:</label>
+                    <input type="text" id="add2" name="add2" th:field="*{add2}" 
+                           th:readonly="${mode == 'DELETE'}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="pincode">PINCODE:</label>
+                    <input type="number" id="pincode" name="pincode" th:field="*{pincode}" 
+                           th:readonly="${mode == 'DELETE'}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">PHONE:</label>
+                    <input type="number" id="phone" name="phone" th:field="*{phone}" 
+                           th:readonly="${mode == 'DELETE'}" required>
+                </div>
+            </form>
+        </div>
+
+        <div class="form-section">
+            <h2>Customer List</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>NAME</th>
+                        <th>ADD1</th>
+                        <th>ADD2</th>
+                        <th>PINCODE</th>
+                        <th>PHONE</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="cust : ${customers}">
+                        <td th:text="${cust.id}"></td>
+                        <td th:text="${cust.name}"></td>
+                        <td th:text="${cust.add1}"></td>
+                        <td th:text="${cust.add2}"></td>
+                        <td th:text="${cust.pincode}"></td>
+                        <td th:text="${cust.phone}"></td>
+                        <td class="actions">
+                            <a th:href="@{/customers/edit/{id}(id=${cust.id})}">Edit</a>
+                            <a th:href="@{/customers/delete/{id}(id=${cust.id})}">Delete</a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(customers)}">
+                        <td colspan="7" style="text-align: center;">No customers found</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
